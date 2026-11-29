@@ -71,7 +71,8 @@ def check_example(ex, T=T_DEFAULT):
     others = np.setdiff1d(np.arange(2 * K, T), q)
     assert ((seq[others] >= FIL_LO) & (seq[others] <= FIL_HI)).all(), "filler outside 2-63"
     assert not np.isin(seq[others], vals).any(), "answer value in filler"
-    assert (seq[q] == keys).all() and (ex["labels"][q] == vals).all()
+    src = np.asarray(ex["src"])
+    assert (seq[q] == seq[src]).all() and (ex["labels"][q] == seq[src + 1]).all()   # query = key of its pair, label = paired value
     assert (ex["labels"] != -100).sum() == K
     d = ex["dist"]
     assert (d == q - ex["src"]).all() and (d > 0).all()
@@ -90,6 +91,35 @@ def gen_batch(rng, n, K, regime, T=T_DEFAULT, check=False):
     return {"tokens": torch.tensor(np.stack([e["tokens"] for e in exs])), "labels": torch.tensor(np.stack([e["labels"] for e in exs])),
             "qpos": np.stack([e["qpos"] for e in exs]), "src": np.stack([e["src"] for e in exs]), "dist": np.stack([e["dist"] for e in exs]),
             "answer": np.stack([e["answer"] for e in exs]), "K": K, "regime": regime}
+
+
+def records_to_batch(recs, T=T_DEFAULT):
+    """Staff MQAR records (tokens, query_positions, answer_ids, source_positions, distances) -> batch dict."""
+    K = recs[0]["K"]
+    toks = torch.tensor([r["tokens"] for r in recs])
+    labels = torch.full((len(recs), T), -100, dtype=torch.long)
+    for i, r in enumerate(recs):
+        labels[i, r["query_positions"]] = torch.tensor(r["answer_ids"])
+    return {"tokens": toks, "labels": labels, "qpos": np.array([r["query_positions"] for r in recs]),
+            "src": np.array([r["source_positions"] for r in recs]), "dist": np.array([r["distances"] for r in recs]),
+            "answer": np.array([r["answer_ids"] for r in recs]), "K": K, "regime": recs[0]["regime"], "ids": [r.get("id") for r in recs]}
+
+
+def staff_data_fn(make_example, K, batch=32):
+    """Training stream from the course generator: example index = step * batch + b (same stream for every seed;
+    seeds change initialisation only)."""
+    def fn(step, n, regime):
+        key = (K, regime, step, n)
+        if key not in _STREAM_CACHE:   # the 3 seeds reuse the same stream: generate once, keep compactly in RAM
+            recs = [make_example("train", K, regime, step * batch + b) for b in range(n)]
+            bt = records_to_batch(recs)
+            _STREAM_CACHE[key] = (bt["tokens"].to(torch.uint8), bt["labels"].to(torch.int16))
+        t, l = _STREAM_CACHE[key]
+        return t.long(), l.long()
+    return fn
+
+
+_STREAM_CACHE = {}
 
 
 STREAM_SEEDS = {"train": 10_000, "dev": 20_000, "test": 30_000}
@@ -306,7 +336,7 @@ def evaluate(model, batch, device, bs=256):
             "by_bin": by_bin, "correct": correct.astype(np.int8)}
 
 
-def train_run(arch, K, regime, seed, device, dev_sets, cfg=TRAIN_CFG, curriculum=None, log_every=100, log=print, updates=None):
+def train_run(arch, K, regime, seed, device, dev_sets, cfg=TRAIN_CFG, curriculum=None, log_every=100, log=print, updates=None, data_fn=None):
     """curriculum: None or dict(near_until=int, ramp_until=int) -> fraction of mixed batches ramps linearly from 0 to 1."""
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -325,12 +355,22 @@ def train_run(arch, K, regime, seed, device, dev_sets, cfg=TRAIN_CFG, curriculum
             p_mixed = 0.0 if step < a else min(1.0, (step - a) / max(1, b - a))
             nm = int(round(p_mixed * cfg["batch"]))
             parts = []
-            if nm:
-                parts.append(gen_batch(rng, nm, K, regime))
-            if cfg["batch"] - nm:
-                parts.append(gen_batch(rng_near, cfg["batch"] - nm, K, "near"))
-            toks = torch.cat([p["tokens"] for p in parts])
-            labels = torch.cat([p["labels"] for p in parts])
+            if data_fn is not None:
+                if nm:
+                    parts.append(data_fn(step, nm, regime))
+                if cfg["batch"] - nm:
+                    parts.append(data_fn(step, cfg["batch"] - nm, "near"))
+                toks = torch.cat([p[0] for p in parts])
+                labels = torch.cat([p[1] for p in parts])
+            else:
+                if nm:
+                    parts.append(gen_batch(rng, nm, K, regime))
+                if cfg["batch"] - nm:
+                    parts.append(gen_batch(rng_near, cfg["batch"] - nm, K, "near"))
+                toks = torch.cat([p["tokens"] for p in parts])
+                labels = torch.cat([p["labels"] for p in parts])
+        elif data_fn is not None:
+            toks, labels = data_fn(step, cfg["batch"], regime)
         else:
             bt = gen_batch(rng, cfg["batch"], K, regime)
             toks, labels = bt["tokens"], bt["labels"]

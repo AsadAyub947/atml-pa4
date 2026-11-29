@@ -7,7 +7,8 @@
 # Near: distance ≤ 63 (the whole pair is inside a W=64 window); far: distance ∈ [128, 250]; mixed: any free slot after the pairs.
 # A two-layer W=64 model cannot route information over more than 2(W−1)=126 positions, so far queries are outside its receptive
 # field **by construction** — this is an architectural access limit, not a training failure.
-# If the course's MQAR generator is available, set `USE_STAFF_GENERATOR=True` after checking that its outputs pass `M.check_example`.
+# Data: the course's frozen test (9,216) and development (2,304) files and its deterministic training generator
+# `make_example('train', K, regime, index)` are used when the data repo is present (index = update × 32 + b; the same stream for every seed).
 
 # %%
 #INCLUDE _setup.py
@@ -29,16 +30,33 @@ torch.backends.cuda.matmul.allow_tf32 = False
 
 # %%
 # ---------------- fixed test / dev streams (generated once, invariant-checked, saved with per-query metadata)
+from pa4lib import data as D
 TEST, DEVS = {}, {}
-for K in (4, 8, 16):
-    for reg in ("near", "far", "mixed"):
-        p = OUT / f"test_K{K}_{reg}.pt"
-        if p.exists():
-            TEST[(K, reg)] = torch.load(p, weights_only=False)
-        else:
-            TEST[(K, reg)] = M.gen_batch(M.stream_rng("test", K, reg), N_TEST, K, reg, check=True)
-            torch.save(TEST[(K, reg)], p)
-        DEVS[(K, reg)] = M.gen_batch(M.stream_rng("dev", K, reg), 256 if not SMOKE else 32, K, reg, check=True)
+STAFF_MQAR = D.t2_mqar_staff()
+if STAFF_MQAR is not None:
+    make_example, test_recs, dev_recs = STAFF_MQAR
+    for K in (4, 8, 16):
+        for reg in ("near", "far", "mixed"):
+            TEST[(K, reg)] = M.records_to_batch([r for r in test_recs if r["K"] == K and r["regime"] == reg][:N_TEST])
+            DEVS[(K, reg)] = M.records_to_batch([r for r in dev_recs if r["K"] == K and r["regime"] == reg][:256 if not SMOKE else 32])
+            for B_ in (TEST[(K, reg)], DEVS[(K, reg)]):
+                for i in range(len(B_["tokens"])):
+                    M.check_example({"tokens": B_["tokens"][i].numpy(), "labels": B_["labels"][i].numpy(), "qpos": B_["qpos"][i], "src": B_["src"][i],
+                                     "dist": B_["dist"][i], "K": K, "regime": reg})
+    DATA_FN = {K: M.staff_data_fn(make_example, K, cfg["batch"]) for K in (4, 8, 16)}
+    print("using the course MQAR generator and frozen test/dev files (invariant checks passed)")
+else:
+    print("FALLBACK: course MQAR files not found - using pa4lib's own generator (same rules)")
+    DATA_FN = {K: None for K in (4, 8, 16)}
+    for K in (4, 8, 16):
+        for reg in ("near", "far", "mixed"):
+            p = OUT / f"test_K{K}_{reg}.pt"
+            if p.exists():
+                TEST[(K, reg)] = torch.load(p, weights_only=False)
+            else:
+                TEST[(K, reg)] = M.gen_batch(M.stream_rng("test", K, reg), N_TEST, K, reg, check=True)
+                torch.save(TEST[(K, reg)], p)
+            DEVS[(K, reg)] = M.gen_batch(M.stream_rng("dev", K, reg), 256 if not SMOKE else 32, K, reg, check=True)
 print({f"K{K}-{r}": (int(b['dist'].min()), int(b['dist'].max()), int(b['dist'].size)) for (K, r), b in TEST.items()})
 # chance baselines
 print("label-space chance 1/64 =", 1 / 64, "| random-choice among present values 1/K =", {K: 1 / K for K in (4, 8, 16)})
@@ -70,7 +88,7 @@ def do_run(stage, arch, K, reg, seed):
         real_arch, curriculum = "linear", {"near_until": 1000, "ramp_until": 2500}
     dsets = {r: DEVS[(K, r)] for r in ("near", "far", "mixed")}
     C.set_seed(seed)
-    model, info = M.train_run(real_arch, K, reg, seed, dev, dsets, cfg, curriculum=curriculum, updates=UPDATES)
+    model, info = M.train_run(real_arch, K, reg, seed, dev, dsets, cfg, curriculum=curriculum, updates=UPDATES, data_fn=DATA_FN[K])
     torch.save(model.state_dict(), CK / f"{key.replace('|', '_')}.pt")
     tests = {}
     for (tK, tr), b in TEST.items():

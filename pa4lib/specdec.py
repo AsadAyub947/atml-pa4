@@ -250,7 +250,9 @@ def sample_batch(model, prompts: list[list[int]], max_new: int, gen, eos_ids=(),
 
 
 # ============================================================================ prompts / answers
-MATH_SUFFIX = "\nPlease reason step by step, and put your final answer within \\boxed{}."
+# Same user-message format as the staff prefix-bank script (raw question / instruction, default chat template), so that
+# training prompts, evaluation prompts and the frozen prefix banks share one prompt format.
+MATH_SUFFIX = ""
 
 
 def chat_ids(tok, prompt, domain):

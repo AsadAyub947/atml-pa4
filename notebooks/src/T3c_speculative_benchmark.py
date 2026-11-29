@@ -180,7 +180,7 @@ for d in DRAFT_NAMES:
 proj = pd.DataFrame(proj)
 if al_path.exists():
     al = pd.read_csv(OUT / "alignment_per_position.csv")
-    ea = al[al.bank.isin(["target", "spec_original_g4"])].groupby("draft").exp_accept.mean()
+    ea = al[al.bank.isin(["teacher", "exact_spec_original_gamma4"]) & (al.position <= 64)].groupby("draft").exp_accept.mean()
     proj["expected_accept_1-TV(common banks)"] = proj.draft.map(ea)
 display(proj.round(4)); proj.to_csv(OUT / "spec_cost_model.csv", index=False)
 fig, ax = plt.subplots(1, 2, figsize=(12, 4))

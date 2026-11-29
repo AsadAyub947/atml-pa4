@@ -59,6 +59,8 @@ def find_manifest(key: str) -> Path | None:
 
 
 def _read_any(path: Path):
+    if str(path).endswith(".jsonl.gz"):
+        return load_jsonl_gz(path)
     s = path.suffix.lower()
     if s in (".pt", ".pth"):
         return torch.load(path, map_location="cpu")
@@ -72,6 +74,41 @@ def _read_any(path: Path):
     if s in (".txt", ".csv"):
         return [l.strip() for l in open(path) if l.strip()]
     raise ValueError(f"unknown manifest format {path}")
+
+
+def load_jsonl_gz(path):
+    import gzip
+
+    with gzip.open(path, "rt", encoding="utf8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+STAFF = {  # exact files of the course data repo (atml-pa4-datasets)
+    "t1_calib": "data/public_locked/c4_calibration_locked.jsonl.gz",
+    "t1_dev": "data/public_locked/c4_development_locked.jsonl.gz",
+    "t1_wikitext": "data/public_locked/wikitext2_test_windows_locked.jsonl.gz",
+    "t1_c4val": "data/public_locked/c4_validation_windows_locked.jsonl.gz",
+    "t1_hellaswag": "data/public_locked/hellaswag_val_locked.jsonl.gz",
+    "t1_hellaswag_ids": "data/public_manifests/hellaswag_val_ids.jsonl",
+    "t2_retrieval": "data/kv_retrieval/kv_retrieval_cases.jsonl.gz",
+    "t2_mqar_test": "data/mqar/mqar_test.jsonl.gz",
+    "t2_mqar_dev": "data/mqar/mqar_development.jsonl.gz",
+    "t2_mqar_gen": "scripts/mqar_generator.py",
+    "t3_gsm8k_train": "data/public_locked/gsm8k_train_locked.jsonl.gz",
+    "t3_gsm8k_test": "data/public_locked/gsm8k_test_locked.jsonl.gz",
+    "t3_gsm8k_train_ids": "data/public_manifests/gsm8k_train_ids.jsonl",
+    "t3_gsm8k_test_ids": "data/public_manifests/gsm8k_test_ids.jsonl",
+    "t3_short_train": "data/short_form/short_train.jsonl",
+    "t3_short_test": "data/short_form/short_test.jsonl",
+    "t3_banks": "data/prefix_banks/prefix_banks_locked.jsonl.gz",
+}
+
+
+def staff(key):
+    if key in MANIFEST_OVERRIDES and Path(MANIFEST_OVERRIDES[key]).exists():
+        return Path(MANIFEST_OVERRIDES[key])
+    p = DATA_ROOT / STAFF[key]
+    return p if p.exists() else None
 
 
 def _records(obj):
@@ -104,12 +141,14 @@ def t1_calibration(tok, which="calib", n=None, seqlen=512, out_dir=None):
     """Returns {'input_ids': LongTensor[n, seqlen], 'ids': [...], 'source': ...}."""
     n = n or (128 if which == "calib" else 32)
     cache = CACHE_ROOT / f"t1_{which}_{n}x{seqlen}.pt"
+    if cache.exists() and torch.load(cache)["source"] == "FALLBACK" and staff("t1_calib" if which == "calib" else "t1_dev"):
+        cache.unlink()  # staff data became available: never reuse a fallback selection
     if cache.exists():
         d = torch.load(cache)
         _say(f"T1 {which}", d["source"])
         return d
     key = "t1_calib" if which == "calib" else "t1_dev"
-    m = find_manifest(key)
+    m = staff(key) or find_manifest(key)
     if FAKE:
         rng = random.Random(SEED + (which == "dev"))
         rows = [tok(_fake_text(rng, 200), return_tensors="pt").input_ids[0][:seqlen] for _ in range(n)]
@@ -119,9 +158,9 @@ def t1_calibration(tok, which="calib", n=None, seqlen=512, out_dir=None):
         ids, rows = [], []
         docs = None
         for r in recs[:n]:
-            if isinstance(r, dict) and ("input_ids" in r or "tokens" in r):
-                t = torch.tensor(r.get("input_ids", r.get("tokens")))[:seqlen]
-                ids.append(r.get("id", r.get("doc_id", len(ids))))
+            if isinstance(r, dict) and ("token_ids" in r or "input_ids" in r or "tokens" in r):
+                t = torch.tensor(r.get("token_ids", r.get("input_ids", r.get("tokens"))))[:seqlen]
+                ids.append({"source_row": r.get("source_row", r.get("id", len(ids))), "start": r.get("token_offset", 0)})
             elif isinstance(r, dict) and "text" in r:
                 t = tok(r["text"], return_tensors="pt").input_ids[0]
                 st = int(r.get("start", 0))
@@ -184,11 +223,13 @@ def _wikitext_docs():
 def t1_eval_windows(tok, suite="wikitext2", scored_tokens=50_000, win=512, out_dir=None):
     """List of windows [{'id':..., 'input_ids': LongTensor}] ; each window scores len-1 tokens (first token excluded)."""
     cache = CACHE_ROOT / f"t1_eval_{suite}_{scored_tokens}_{win}.pt"
+    if cache.exists() and torch.load(cache)["source"] == "FALLBACK" and staff("t1_wikitext" if suite == "wikitext2" else "t1_c4val"):
+        cache.unlink()
     if cache.exists():
         d = torch.load(cache)
         _say(f"T1 eval {suite}", d["source"])
         return d
-    m = find_manifest("t1_wikitext" if suite == "wikitext2" else "t1_c4val")
+    m = staff("t1_wikitext" if suite == "wikitext2" else "t1_c4val") or find_manifest("t1_wikitext" if suite == "wikitext2" else "t1_c4val")
     windows = []
     if FAKE:
         rng = random.Random(SEED + (suite == "c4val") + 5)
@@ -199,12 +240,16 @@ def t1_eval_windows(tok, suite="wikitext2", scored_tokens=50_000, win=512, out_d
             windows.append({"id": len(windows), "input_ids": w})
             total += len(w) - 1
         return {"windows": windows, "source": "FAKE", "scored_tokens": total}
-    if m is not None and m.suffix in (".pt", ".json", ".jsonl", ".npy"):
+    if m is not None and (m.suffix in (".pt", ".json", ".jsonl", ".npy") or str(m).endswith(".jsonl.gz")):
         recs = _records(_read_any(m))
         docs = None
         for i, r in enumerate(recs):
-            if isinstance(r, dict) and ("input_ids" in r or "tokens" in r):
-                t = torch.tensor(r.get("input_ids", r.get("tokens")))
+            if isinstance(r, dict) and ("token_ids" in r or "input_ids" in r or "tokens" in r):
+                t = torch.tensor(r.get("token_ids", r.get("input_ids", r.get("tokens"))))
+                if "score_target_offsets" in r:  # staff windows: targets token_ids[1 : n+1] -> first token is context only
+                    a, b = r["score_target_offsets"]
+                    assert a == 1 and b == len(t), (a, b, len(t))
+                    r = dict(r, id={"source_row": r.get("source_row"), "token_offset": r.get("token_offset")})
             elif isinstance(r, dict) and "text" in r:
                 t = tok(r["text"], return_tensors="pt").input_ids[0][int(r.get("start", 0)):int(r.get("start", 0)) + win]
             else:
@@ -279,13 +324,25 @@ def t1_hellaswag(n=2000, out_dir=None):
         rng = random.Random(SEED)
         return [{"ind": i, "row": i, "query": _fake_text(rng, 2), "choices": [_fake_text(rng, 1) for _ in range(4)], "label": rng.randrange(4)}
                 for i in range(n)]
+    locked = staff("t1_hellaswag")
+    if locked is not None:
+        recs = sorted(load_jsonl_gz(locked), key=lambda r: r["order"])[:n]
+        out = []
+        for r in recs:
+            ex = r["example"]
+            ctx = ex["ctx_a"] + " " + ex["ctx_b"].capitalize()
+            out.append({"ind": int(ex["ind"]), "row": int(r["source_row_index"]), "order": r["order"],
+                        "query": _hs_preprocess(ex["activity_label"] + ": " + ctx),
+                        "choices": [_hs_preprocess(e) for e in ex["endings"]], "label": int(ex["label"])})
+        if out_dir:
+            save_json({"rows": [o["row"] for o in out], "source": str(locked), "format": "lm-eval-harness hellaswag v1.0; continuation=' '+choice"},
+                      Path(out_dir) / "t1_hellaswag_ids.json")
+        _say("T1 HellaSwag", str(locked))
+        return out
     ds = _load_hellaswag_val()
-    m = find_manifest("t1_hellaswag")
+    m = staff("t1_hellaswag_ids")
     if m is not None:
-        recs = _records(_read_any(m))
-        ids = [int(r["ind"] if isinstance(r, dict) and "ind" in r else (r["id"] if isinstance(r, dict) else r)) for r in recs][:n]
-        by_ind = {int(x): i for i, x in enumerate(ds["ind"])}
-        rows = [by_ind[i] if i in by_ind else i for i in ids]
+        rows = [int(r["row_index"]) for r in sorted(load_jsonl(m), key=lambda r: r["order"])][:n]
         src = str(m)
     else:
         rows = sorted(random.Random(SEED).sample(range(len(ds)), n))
@@ -325,8 +382,18 @@ def _pick(r, name, default=None):
 
 def t2_retrieval_prompts(out_dir=None):
     """Canonical record: id, context, question, answer, evidence=(char_start, char_end) within context, length, position, distractors."""
-    m = find_manifest("t2_retrieval")
+    m = staff("t2_retrieval")
     if m is not None:
+        out = []
+        for r in load_jsonl_gz(m):
+            ut = r["user_text"]
+            cut = ut.rindex("QUESTION_BEGIN")
+            assert r["evidence_char_end"] <= cut
+            out.append({"id": r["id"], "context": ut[:cut], "question": ut[cut:], "exact_split": True, "answer": str(r["code"]),
+                        "evidence": (r["evidence_char_start"], r["evidence_char_end"]), "length": r["target_tokens"],
+                        "position": r["position"], "distractors": r["distractors"]})
+        src = str(m)
+    elif (m := find_manifest("t2_retrieval")) is not None:
         recs = load_jsonl(m)
         out = []
         for i, r in enumerate(recs):
@@ -442,21 +509,31 @@ def t3_train_prompts():
         return mp, [_short_example(FAMILIAR[i % len(FAMILIAR)], rng, f"short-train-{i}") for i in range(300)]
     from datasets import load_dataset
 
-    m = find_manifest("t3_gsm8k_train")
+    locked = staff("t3_gsm8k_train")
+    if locked is not None:
+        recs = sorted(load_jsonl_gz(locked), key=lambda r: r["order"])
+        math_p = [{"id": f"GSM8K-train-{r['order']:04d}", "prompt": r["example"]["question"],
+                   "answer": r["example"]["answer"].split("####")[-1].strip(), "domain": "math"} for r in recs]
+        _say("T3 GSM8K train", str(locked))
+        st = staff("t3_short_train")
+        short = [{"id": r["id"], "prompt": r["input"], "answer": str(r["answer"]), "family": r["family"], "domain": "short"} for r in load_jsonl(st)]
+        _say("T3 short-form train", str(st))
+        return math_p, short
+    m = staff("t3_gsm8k_train_ids")
     gsm = load_dataset("openai/gsm8k", "main", split="train")
     if m is not None:
-        recs = _records(_read_any(m))
+        recs = [{"id": r["row_index"]} for r in sorted(load_jsonl(m), key=lambda r: r["order"])]
         idx = [int(r["id"] if isinstance(r, dict) else r) for r in recs][:500]
         _say("T3 GSM8K train", str(m))
     else:
         idx = sorted(random.Random(SEED).sample(range(len(gsm)), 500))
         _say("T3 GSM8K train", "FALLBACK")
     math_p = [{"id": f"gsm-train-{i}", "prompt": gsm[i]["question"], "answer": gsm[i]["answer"].split("####")[-1].strip(), "domain": "math"} for i in idx]
-    m2 = find_manifest("t3_short_train")
+    m2 = staff("t3_short_train")
     if m2 is not None:
         short = []
         for i, r in enumerate(load_jsonl(m2)[:300]):
-            short.append({"id": r.get("id", f"short-train-{i}"), "prompt": r.get("prompt", r.get("instruction", r.get("question"))),
+            short.append({"id": r.get("id", f"short-train-{i}"), "prompt": r.get("input", r.get("prompt", r.get("instruction"))),
                           "answer": str(r.get("answer", r.get("output", ""))), "family": r.get("family", r.get("template", "unknown")), "domain": "short"})
         _say("T3 short-form train", str(m2))
     else:
@@ -476,6 +553,21 @@ def t3_test_prompts():
         return out
     from datasets import load_dataset
 
+    locked, st = staff("t3_gsm8k_test"), staff("t3_short_test")
+    if st is not None:
+        if locked is not None:
+            recs = sorted(load_jsonl_gz(locked), key=lambda r: r["order"])
+            out = [{"id": f"GSM8K-{r['order']:04d}", "prompt": r["example"]["question"], "answer": r["example"]["answer"].split("####")[-1].strip(),
+                    "domain": "math", "template": None} for r in recs]
+        else:
+            from datasets import load_dataset
+            gsm = load_dataset("openai/gsm8k", "main", split="test")
+            out = [{"id": f"GSM8K-{r['order']:04d}", "prompt": gsm[r["row_index"]]["question"], "answer": gsm[r["row_index"]]["answer"].split("####")[-1].strip(),
+                    "domain": "math", "template": None} for r in sorted(load_jsonl(staff("t3_gsm8k_test_ids")), key=lambda r: r["order"])]
+        out += [{"id": r["id"], "prompt": r["input"], "answer": str(r["answer"]), "domain": "short", "family": r["family"],
+                 "template": "familiar" if r["split"] == "familiar" else "heldout"} for r in load_jsonl(st)]
+        _say("T3 test prompts", f"{locked or 'gsm8k_test_ids + HF'} + {st}")
+        return out
     m = find_manifest("t3_test")
     if m is not None and m.suffix == ".jsonl":
         out = []
@@ -507,3 +599,33 @@ def t3_test_prompts():
 def _fake_math(rng, uid):
     a, b = rng.randint(2, 50), rng.randint(2, 50)
     return {"id": uid, "prompt": f"Sam has {a} marbles and buys {b} more. How many marbles does Sam have now?", "answer": str(a + b), "domain": "math"}
+
+
+# ============================================================================ Task 2B (staff MQAR) and Task 3 (staff prefix banks)
+def t2_mqar_staff():
+    """Returns (make_example, test_records, dev_records) from the course repo, or None."""
+    g, t, d = staff("t2_mqar_gen"), staff("t2_mqar_test"), staff("t2_mqar_dev")
+    if g is None or t is None or d is None:
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("staff_mqar_generator", g)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _say("T2B MQAR generator + frozen test/dev", str(g.parent.parent))
+    return mod.make_example, load_jsonl_gz(t), load_jsonl_gz(d)
+
+
+def t3_staff_banks():
+    """{bank: {prompt_id: {'prefix': longest saved response prefix, 'positions': [...]}}} from prefix_banks_locked.jsonl.gz, or None."""
+    p = staff("t3_banks")
+    if p is None:
+        return None
+    out = {}
+    for r in load_jsonl_gz(p):
+        b = out.setdefault(r["bank"], {}).setdefault(r["prompt_id"], {"prefix": [], "positions": []})
+        b["positions"].append(int(r["position"]))
+        if len(r["response_prefix_token_ids"]) > len(b["prefix"]):
+            b["prefix"] = list(r["response_prefix_token_ids"])
+    _say("T3 prefix banks", str(p))
+    return out

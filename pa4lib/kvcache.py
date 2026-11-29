@@ -64,8 +64,12 @@ def build_ids(tok, rec):
     msgs = [{"role": "user", "content": "<<SPLIT>>"}]
     templ = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
     pre, post = templ.split("<<SPLIT>>")
-    ctx_text = pre + rec["context"].rstrip() + "\n\n"
-    suf_text = rec["question"].strip() + post
+    if rec.get("exact_split"):   # staff user_text split right before QUESTION_BEGIN: the user message is reproduced exactly
+        ctx_text = pre + rec["context"]
+        suf_text = rec["question"] + post
+    else:
+        ctx_text = pre + rec["context"].rstrip() + "\n\n"
+        suf_text = rec["question"].strip() + post
     enc = tok(ctx_text, add_special_tokens=False, return_offsets_mapping=True)
     ctx_ids = enc["input_ids"]
     suf_ids = tok(suf_text, add_special_tokens=False)["input_ids"]
