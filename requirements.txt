@@ -1,0 +1,11 @@
+# torch: use the CUDA build preinstalled on Colab/Kaggle (tested API: torch>=2.4)
+transformers==4.57.1
+huggingface_hub==0.36.2
+datasets==4.4.1
+accelerate
+peft>=0.13
+scipy
+pandas
+matplotlib
+numpy
+nbformat
