@@ -73,7 +73,7 @@ for K in (4, 16): RUNS.append(("B2", "local_dilated", K, "mixed"))
 # B3 intervention (choose after inspecting B1/B2; default = learned softmax feature map with the SAME recurrent state size as ELU+1)
 INTERVENTION = "hedgehog"        # or "linear+curriculum" (same arch as linear, near->mixed curriculum)
 COMPARATOR = ("linear", 16, "mixed")
-PREDICTION = "WRITE YOUR OWN PREDICTION HERE BEFORE RUNNING THE B3 CELL"
+PREDICTION = os.environ.get("PA4_B3_PREDICTION", "WRITE YOUR OWN PREDICTION HERE BEFORE RUNNING THE B3 CELL")  # RUN_ALL passes it in
 RUNS.append(("B3", INTERVENTION, 16, "mixed"))
 print(len(RUNS), "configurations x", len(SEEDS), "seeds")
 

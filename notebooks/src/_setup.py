@@ -42,7 +42,8 @@ if not Path(DATA_DIR).exists() and "COURSE_ORG" not in DATA_REPO_URL:
     sh(f"git clone {DATA_REPO_URL} {DATA_DIR}")
 
 if os.environ.get("PA4_SKIP_PIP") != "1":
-    sh("pip install -q transformers==4.57.1 huggingface_hub==0.36.2 datasets==4.4.1 accelerate peft scipy pandas matplotlib nbclient")
+    sh("pip install -q transformers==4.57.1 huggingface_hub==0.36.2 datasets==4.4.1 peft==0.22.0 accelerate scipy pandas matplotlib nbclient")
+    sh("pip uninstall -y -q torchao")   # preinstalled torchao 0.10 breaks PEFT's LoRA dispatch; not needed here
 os.environ["PA4_DATA"] = DATA_DIR
 os.environ["PA4_RESULTS"] = RESULTS_DIR
 os.environ["PA4_CACHE"] = str(Path(RESULTS_DIR) / "data_cache")

@@ -9,6 +9,28 @@ import torch
 from .common import peak_mem, reset_peak, sync
 from .specdec import chat_ids, sample_batch
 
+
+def _disable_torchao_dispatch():
+    """Kaggle/Colab images ship an old torchao (0.10) that recent PEFT rejects with an ImportError while creating LoRA layers.
+    torchao is not used here (plain FP16 nn.Linear backbones), so its dispatcher is switched off."""
+    try:
+        import peft.import_utils as iu
+        import peft.tuners.lora.torchao as lt
+
+        iu.is_torchao_available = lambda: False
+        lt.is_torchao_available = lambda: False
+        try:
+            import peft.utils.quantization_utils as qu
+
+            qu.is_torchao_available = lambda: False
+        except Exception:
+            pass
+    except Exception as e:  # pragma: no cover
+        print("torchao guard not applied:", e)
+
+
+_disable_torchao_dispatch()
+
 DCFG = dict(quota={"math": 30_000, "short": 10_000}, caps={"math": 192, "short": 32}, temperature=1.0, tokens_per_update=256,
             lr=3e-4, wd=0.01, clip=1.0, lora_r=8, lora_alpha=16, lora_dropout=0.0, targets=["q_proj", "k_proj", "v_proj", "o_proj"])
 

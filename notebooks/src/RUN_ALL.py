@@ -16,6 +16,27 @@
 #INCLUDE _setup.py
 
 # %%
+# ---- Task 2B, step B3: write YOUR OWN prediction for the intervention (one or two sentences) before the run.
+# The handout requires the prediction to be stated before evaluation; it is saved with a timestamp in results/t2b/b3_preregistration.json.
+B3_PREDICTION = "WRITE YOUR OWN PREDICTION HERE"
+os.environ["PA4_B3_PREDICTION"] = B3_PREDICTION
+
+# ---- resume from an earlier Kaggle run: attach that version's output via "Add Input -> Your Work / Notebook output".
+# Finished notebooks (.done markers) are skipped and partly finished ones resume from their caches.
+import glob, shutil
+if IN_KAGGLE and not (Path(RESULTS_DIR) / "run_status.jsonl").exists():
+    prev_dirs = sorted(glob.glob("/kaggle/input/**/atml-pa4/results", recursive=True))
+    prev_zips = sorted(glob.glob("/kaggle/input/**/pa4_results.zip", recursive=True))
+    if prev_dirs:
+        shutil.copytree(prev_dirs[0], RESULTS_DIR, dirs_exist_ok=True); print("restored previous results from", prev_dirs[0])
+    elif prev_zips:
+        sh(f"cd {Path(RESULTS_DIR).parent} && unzip -o -q {prev_zips[0]}"); print("restored previous results from", prev_zips[0])
+    else:
+        print("no previous results attached - starting fresh")
+done_now = sorted(p.stem for p in (Path(RESULTS_DIR) / "executed").glob("*.done")) if (Path(RESULTS_DIR) / "executed").exists() else []
+print("already finished (will be skipped):", done_now)
+
+# %%
 import json, time, subprocess, torch
 from pathlib import Path
 N_GPU = torch.cuda.device_count()
@@ -54,6 +75,7 @@ for name, (gpu, nbs) in CHAINS.items():
     time.sleep(20)   # stagger model downloads
 t0 = time.time()
 STATUS = Path(RESULTS_DIR) / "run_status.jsonl"
+n_seen = sum(1 for _ in open(STATUS)) if STATUS.exists() else 0
 while True:
     alive = {n: p.poll() is None for n, p in procs.items()}
     lines = [json.loads(l) for l in open(STATUS)] if STATUS.exists() else []
@@ -61,6 +83,10 @@ while True:
     for name in procs:
         mine = [l for l in lines if l["chain"] == name]
         if mine: print(f"  {name}: {mine[-1]['notebook']} -> {mine[-1]['event']}" + (f" ({mine[-1].get('minutes')} min)" if 'minutes' in mine[-1] else ""))
+    for l in lines[n_seen:]:   # show every failure as soon as it happens
+        if l["event"] == "FAILED":
+            print(f"\n!!! {l['notebook']} FAILED - last part of the error:\n{(l.get('error') or '')[-1500:]}\n")
+    n_seen = len(lines)
     if not any(alive.values()): break
     time.sleep(300 if not SMOKE else 30)
 print("\nall chains finished in", round((time.time() - t0) / 60), "min")

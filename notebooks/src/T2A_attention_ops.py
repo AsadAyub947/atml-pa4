@@ -92,7 +92,7 @@ for L in LENS:
                 store.put(key, {"impl": impl, "L": L, "dtype": str(dt).replace("torch.", ""), "error": "backend unsupported"}); continue
             r = A.bench(impl, B, H, L, D, dt, dev, REPS, TILE)
             store.put(key, r)
-            print(key, r.get("error", f"fwd {r['fwd']['mean']:.2f} ms  fwd+bwd {r['fwd_bwd']['mean']:.2f} ms  peak {r['fwd_bwd_mem']['peak_allocated_MB']}"))
+            print(key, r["error"] if "error" in r else f"fwd {r['fwd']['mean']:.2f} ms  fwd+bwd {r['fwd_bwd']['mean']:.2f} ms  peak {r['fwd_bwd_mem']['peak_allocated_MB']}")
 rows = []
 for k in store.keys():
     if not k.startswith("bench|"):
