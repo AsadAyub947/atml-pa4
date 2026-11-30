@@ -76,11 +76,4 @@ pa4lib/        common.py data.py models.py compress.py attention.py mqar.py kvca
 notebooks/     *.ipynb (generated from notebooks/src/*.py by scripts/build_notebooks.py)
 scripts/       build_notebooks.py, run_fake.py (offline CPU smoke test with tiny random Qwen2 models: PA4_FAKE=1)
 results/       outputs of the final runs (CSV/JSON/figures/executed notebooks); *.pt intermediates excluded
-```
-
-## Attribution
-- The Wanda scoring follows Sun et al. (2024) and the AWQ scale search follows Lin et al. (2024) / AutoAWQ's `auto_scale` (re-implemented, not copied).
-- The online-softmax recurrence follows FlashAttention (Dao et al. 2022). The speculative sampling algorithm follows Leviathan et al. (2023).
-- HellaSwag formatting follows lm-evaluation-harness (`hellaswag` v1.0 preprocessing).
-- LoRA uses Hugging Face PEFT.
-- Code was written with LLM coding assistance, which the course policy permits. You remain responsible for understanding every line, and the PDF report must be written by you.
+``
