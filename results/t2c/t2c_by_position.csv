@@ -1,0 +1,4 @@
+position,fp16,evict_sink_recent,evict_question,int4_tokenwise,int4_cwk,hybrid_q_int2
+end,1.0,1.0,1.0,0.0,1.0,1.0
+middle,1.0,0.0,1.0,0.0,1.0,0.9833333333333333
+start,1.0,0.0,1.0,0.0,1.0,1.0

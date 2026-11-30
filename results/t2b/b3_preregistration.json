@@ -1,0 +1,39 @@
+{
+ "intervention": "hedgehog",
+ "comparator": [
+  "linear",
+  16,
+  "mixed"
+ ],
+ "prediction": "At K=16, Hedgehog-style learned feature maps should match or improve on plain ELU+1 linear attention on near queries while preserving sharper similarity peaks and stronger retrieval on far queries, because data-dependent feature projections better approximate softmax's peaked exponential weighting in low dimensions rather than over-smoothing distant keys. However, with only 16 basis features, capacity limits may still cause some degradation at long distances compared to full softmax.",
+ "time": "Sun Nov 29 15:39:50 2026",
+ "params_intervention": 471040,
+ "params_comparator": 462592,
+ "state_intervention": {
+  "attended_pairs_per_layer": 0,
+  "attended_pairs_total": 0,
+  "positions_accessible_per_query_final": [
+   256,
+   256,
+   256,
+   256
+  ],
+  "decode_state_elems_per_layer": 4224,
+  "decode_state_bytes_per_layer_fp16": 8448,
+  "linear_heads_state_elems": 4224
+ },
+ "state_comparator": {
+  "attended_pairs_per_layer": 0,
+  "attended_pairs_total": 0,
+  "positions_accessible_per_query_final": [
+   256,
+   256,
+   256,
+   256
+  ],
+  "decode_state_elems_per_layer": 4224,
+  "decode_state_bytes_per_layer_fp16": 8448,
+  "linear_heads_state_elems": 4224
+ },
+ "dev_selection_rule": "none: fixed design and final (4,500-update) checkpoint; dev accuracies are logged only"
+}

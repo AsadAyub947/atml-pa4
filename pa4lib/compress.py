@@ -405,6 +405,20 @@ class WeightBank:
             self.ln[f"{li}.post"] = layer.post_attention_layernorm.weight.data.cpu().clone()
 
     @torch.no_grad()
+    def restore_layer(self, model, li):
+        layer = blocks(model)[li]
+        o = layer.self_attn.o_proj
+        if hasattr(o, "_awq_hook"):
+            o._awq_hook.remove()
+            del o._awq_hook
+            del o._awq_inv
+        for n in PROJ:
+            m = get_proj(layer, n)
+            m.weight.data.copy_(self.w[f"{li}.{n}"].to(m.weight.device))
+        layer.input_layernorm.weight.data.copy_(self.ln[f"{li}.in"].to(layer.input_layernorm.weight.device))
+        layer.post_attention_layernorm.weight.data.copy_(self.ln[f"{li}.post"].to(layer.input_layernorm.weight.device))
+
+    @torch.no_grad()
     def restore(self, model):
         remove_awq_hooks(model)
         for li, n, m in eligible(model):
@@ -684,3 +698,86 @@ def mckp_bits(sens: dict[int, dict[int, float]], budget_bits_sum: int, choices=(
                     dp[l + 1][u] = (c, path + [b])
     best = min(dp[L].values(), key=lambda x: x[0])
     return {l: b for l, b in enumerate(best[1])}, best[0]
+
+
+# ============================================================================ projection-level mixed precision (Q3, refined unit)
+GROUP_OF = {"q_proj": "attn", "k_proj": "attn", "v_proj": "attn", "o_proj": "o", "gate_proj": "mlp", "up_proj": "mlp", "down_proj": "down"}
+
+
+@torch.no_grad()
+def apply_quant_proj(model, bits: dict, awq):
+    """bits: {(layer, proj): b} with b in {2,3,4,8,16}. AWQ scales are shared inside a scaling group (q/k/v share the folded
+    RMSNorm scale, gate/up share one), so each group uses the scale searched for the LOWEST bit width among its quantised
+    members; members kept at 16 bits are unaffected (the rescaling is function-preserving)."""
+    t0 = time.time()
+    for li, layer in enumerate(blocks(model)):
+        sc = {}
+        for key, (lins, _) in AWQ_GROUPS.items():
+            bs = [bits.get((li, n), 16) for n in lins]
+            q = [b for b in bs if b < 16]
+            if q:
+                sc[key] = awq[min(q)][f"{li}.{key}"]["scale"]
+        if sc:
+            apply_awq_scales(layer, sc)
+        for n in PROJ:
+            b = bits.get((li, n), 16)
+            if b < 16:
+                m = get_proj(layer, n)
+                m.weight.data = quantize_groupwise(m.weight.data, b)
+    sync()
+    return {"compress_sec": time.time() - t0}
+
+
+def quant_model_bytes_proj(model, bits: dict, measure_actual=False) -> dict:
+    tot, act, n_el, nb = 0, 0, 0, 0
+    for li, n, m in eligible(model):
+        b = bits[(li, n)]
+        d_out, d_in = m.weight.shape
+        tot += quant_matrix_bytes(d_out, d_in, b)
+        n_el += m.weight.numel()
+        nb += b * m.weight.numel()
+        if measure_actual:
+            act += packed_bytes_actual(m.weight.data, b)
+    extra, other = awq_serialized_scale_bytes(model), other_bytes_fp16(model)
+    out = {"eligible_packed_bytes": tot, "awq_serialized_scale_bytes": extra, "uncompressed_fp16_bytes": other, "total_bytes": tot + extra + other,
+           "nominal_bits_per_eligible_weight": nb / n_el, "effective_bits_per_eligible_weight_incl_meta": 8 * (tot + extra) / n_el}
+    if measure_actual:
+        out["eligible_packed_bytes_actual"] = act
+    return out
+
+
+def mckp_bytes(items: list, choices=(2, 3, 4, 8), ref_bits=4):
+    """Exact multiple-choice knapsack over projections of different sizes. items: [(key, numel, {b: sensitivity})].
+    Packed bytes = sum_i b_i * numel_i / 8 + metadata that does not depend on b, so the constraint is
+    sum_i b_i * numel_i <= ref_bits * sum_i numel_i. Costs are expressed in units of gcd(numel_i) for an exact integer DP."""
+    import math as _m
+    from functools import reduce
+
+    g = reduce(_m.gcd, [n for _, n, _ in items])
+    units = [n // g for _, n, _ in items]
+    budget = ref_bits * sum(units)
+    INF = float("inf")
+    dp = np.full(budget + 1, INF)
+    dp[0] = 0.0
+    choice = np.zeros((len(items), budget + 1), dtype=np.int8)
+    for i, ((key, n, sens), u) in enumerate(zip(items, units)):
+        new = np.full(budget + 1, INF)
+        for ci, b in enumerate(choices):
+            c = b * u
+            if c > budget:
+                continue
+            cand = np.full(budget + 1, INF)
+            cand[c:] = dp[:budget + 1 - c] + sens[b]
+            better = cand < new
+            new[better] = cand[better]
+            choice[i][better] = ci
+        dp = new
+    used = int(np.argmin(dp))
+    obj = float(dp[used])
+    out = {}
+    for i in range(len(items) - 1, -1, -1):
+        b = choices[choice[i][used]]
+        out[items[i][0]] = b
+        used -= b * units[i]
+    assert used == 0
+    return out, obj

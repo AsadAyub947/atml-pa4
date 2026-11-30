@@ -1,0 +1,8 @@
+{
+ "n_eligible_matrices": 196,
+ "eligible_params": 1310195712,
+ "other_params_counted_once": 233518592,
+ "bias_params": 57344,
+ "tied_embeddings": true,
+ "total_params": 1543714304
+}

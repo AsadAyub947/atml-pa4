@@ -1,0 +1,145 @@
+model,test_mask,set,seed,acc
+dense K4 mixed,window64,K4|near,6304,1.0
+dense K4 mixed,window64,K4|far,6304,0.01611328125
+dense K4 mixed,window64,K4|mixed,6304,0.25927734375
+dense K4 mixed,topk64,K4|near,6304,1.0
+dense K4 mixed,topk64,K4|far,6304,1.0
+dense K4 mixed,topk64,K4|mixed,6304,0.999755859375
+dense K4 mixed,as trained,K4|near,6304,1.0
+dense K4 mixed,as trained,K4|far,6304,1.0
+dense K4 mixed,as trained,K4|mixed,6304,0.999755859375
+dense K4 mixed,window64,K4|near,6305,1.0
+dense K4 mixed,window64,K4|far,6305,0.01611328125
+dense K4 mixed,window64,K4|mixed,6305,0.2607421875
+dense K4 mixed,topk64,K4|near,6305,1.0
+dense K4 mixed,topk64,K4|far,6305,1.0
+dense K4 mixed,topk64,K4|mixed,6305,1.0
+dense K4 mixed,as trained,K4|near,6305,1.0
+dense K4 mixed,as trained,K4|far,6305,1.0
+dense K4 mixed,as trained,K4|mixed,6305,1.0
+dense K4 mixed,window64,K4|near,6306,1.0
+dense K4 mixed,window64,K4|far,6306,0.013671875
+dense K4 mixed,window64,K4|mixed,6306,0.260986328125
+dense K4 mixed,topk64,K4|near,6306,1.0
+dense K4 mixed,topk64,K4|far,6306,1.0
+dense K4 mixed,topk64,K4|mixed,6306,1.0
+dense K4 mixed,as trained,K4|near,6306,1.0
+dense K4 mixed,as trained,K4|far,6306,1.0
+dense K4 mixed,as trained,K4|mixed,6306,1.0
+dense K8 mixed,window64,K8|near,6304,0.9998779296875
+dense K8 mixed,window64,K8|far,6304,0.0164794921875
+dense K8 mixed,window64,K8|mixed,6304,0.243408203125
+dense K8 mixed,topk64,K8|near,6304,0.9998779296875
+dense K8 mixed,topk64,K8|far,6304,1.0
+dense K8 mixed,topk64,K8|mixed,6304,1.0
+dense K8 mixed,as trained,K8|near,6304,0.9998779296875
+dense K8 mixed,as trained,K8|far,6304,1.0
+dense K8 mixed,as trained,K8|mixed,6304,1.0
+dense K8 mixed,window64,K8|near,6305,1.0
+dense K8 mixed,window64,K8|far,6305,0.0169677734375
+dense K8 mixed,window64,K8|mixed,6305,0.243896484375
+dense K8 mixed,topk64,K8|near,6305,1.0
+dense K8 mixed,topk64,K8|far,6305,1.0
+dense K8 mixed,topk64,K8|mixed,6305,0.9998779296875
+dense K8 mixed,as trained,K8|near,6305,1.0
+dense K8 mixed,as trained,K8|far,6305,1.0
+dense K8 mixed,as trained,K8|mixed,6305,1.0
+dense K8 mixed,window64,K8|near,6306,1.0
+dense K8 mixed,window64,K8|far,6306,0.0135498046875
+dense K8 mixed,window64,K8|mixed,6306,0.2442626953125
+dense K8 mixed,topk64,K8|near,6306,1.0
+dense K8 mixed,topk64,K8|far,6306,1.0
+dense K8 mixed,topk64,K8|mixed,6306,1.0
+dense K8 mixed,as trained,K8|near,6306,1.0
+dense K8 mixed,as trained,K8|far,6306,1.0
+dense K8 mixed,as trained,K8|mixed,6306,1.0
+dense K16 mixed,window64,K16|near,6304,0.11083984375
+dense K16 mixed,window64,K16|far,6304,0.0125732421875
+dense K16 mixed,window64,K16|mixed,6304,0.0462646484375
+dense K16 mixed,topk64,K16|near,6304,0.0980224609375
+dense K16 mixed,topk64,K16|far,6304,0.09930419921875
+dense K16 mixed,topk64,K16|mixed,6304,0.09942626953125
+dense K16 mixed,as trained,K16|near,6304,0.09820556640625
+dense K16 mixed,as trained,K16|far,6304,0.10015869140625
+dense K16 mixed,as trained,K16|mixed,6304,0.1011962890625
+dense K16 mixed,window64,K16|near,6305,0.0816650390625
+dense K16 mixed,window64,K16|far,6305,0.01446533203125
+dense K16 mixed,window64,K16|mixed,6305,0.0360107421875
+dense K16 mixed,topk64,K16|near,6305,0.07135009765625
+dense K16 mixed,topk64,K16|far,6305,0.07269287109375
+dense K16 mixed,topk64,K16|mixed,6305,0.07000732421875
+dense K16 mixed,as trained,K16|near,6305,0.0714111328125
+dense K16 mixed,as trained,K16|far,6305,0.0721435546875
+dense K16 mixed,as trained,K16|mixed,6305,0.0689697265625
+dense K16 mixed,window64,K16|near,6306,0.99688720703125
+dense K16 mixed,window64,K16|far,6306,0.015380859375
+dense K16 mixed,window64,K16|mixed,6306,0.22454833984375
+dense K16 mixed,topk64,K16|near,6306,0.99658203125
+dense K16 mixed,topk64,K16|far,6306,0.99798583984375
+dense K16 mixed,topk64,K16|mixed,6306,0.99786376953125
+dense K16 mixed,as trained,K16|near,6306,0.99658203125
+dense K16 mixed,as trained,K16|far,6306,0.9979248046875
+dense K16 mixed,as trained,K16|mixed,6306,0.99786376953125
+dense K16 near,window64,K16|near,6304,1.0
+dense K16 near,window64,K16|far,6304,0.01568603515625
+dense K16 near,window64,K16|mixed,6304,0.22442626953125
+dense K16 near,topk64,K16|near,6304,1.0
+dense K16 near,topk64,K16|far,6304,0.9993896484375
+dense K16 near,topk64,K16|mixed,6304,0.99908447265625
+dense K16 near,as trained,K16|near,6304,1.0
+dense K16 near,as trained,K16|far,6304,0.9993896484375
+dense K16 near,as trained,K16|mixed,6304,0.99908447265625
+dense K16 near,window64,K16|near,6305,1.0
+dense K16 near,window64,K16|far,6305,0.015625
+dense K16 near,window64,K16|mixed,6305,0.22674560546875
+dense K16 near,topk64,K16|near,6305,1.0
+dense K16 near,topk64,K16|far,6305,0.99908447265625
+dense K16 near,topk64,K16|mixed,6305,0.99951171875
+dense K16 near,as trained,K16|near,6305,1.0
+dense K16 near,as trained,K16|far,6305,0.9991455078125
+dense K16 near,as trained,K16|mixed,6305,0.9996337890625
+dense K16 near,window64,K16|near,6306,1.0
+dense K16 near,window64,K16|far,6306,0.01416015625
+dense K16 near,window64,K16|mixed,6306,0.22576904296875
+dense K16 near,topk64,K16|near,6306,1.0
+dense K16 near,topk64,K16|far,6306,0.99835205078125
+dense K16 near,topk64,K16|mixed,6306,0.9991455078125
+dense K16 near,as trained,K16|near,6306,1.0
+dense K16 near,as trained,K16|far,6306,0.9984130859375
+dense K16 near,as trained,K16|mixed,6306,0.99908447265625
+window K4 near,as trained,K4|near,6304,1.0
+window K4 near,as trained,K4|far,6304,0.014404296875
+window K4 near,as trained,K4|mixed,6304,0.261962890625
+window K4 near,as trained,K4|near,6305,1.0
+window K4 near,as trained,K4|far,6305,0.013427734375
+window K4 near,as trained,K4|mixed,6305,0.260986328125
+window K4 near,as trained,K4|near,6306,1.0
+window K4 near,as trained,K4|far,6306,0.011962890625
+window K4 near,as trained,K4|mixed,6306,0.261962890625
+window K8 near,as trained,K8|near,6304,1.0
+window K8 near,as trained,K8|far,6304,0.013671875
+window K8 near,as trained,K8|mixed,6304,0.244873046875
+window K8 near,as trained,K8|near,6305,1.0
+window K8 near,as trained,K8|far,6305,0.0157470703125
+window K8 near,as trained,K8|mixed,6305,0.2437744140625
+window K8 near,as trained,K8|near,6306,1.0
+window K8 near,as trained,K8|far,6306,0.01611328125
+window K8 near,as trained,K8|mixed,6306,0.2410888671875
+window K16 near,as trained,K16|near,6304,0.99993896484375
+window K16 near,as trained,K16|far,6304,0.016357421875
+window K16 near,as trained,K16|mixed,6304,0.225341796875
+window K16 near,as trained,K16|near,6305,0.99993896484375
+window K16 near,as trained,K16|far,6305,0.0155029296875
+window K16 near,as trained,K16|mixed,6305,0.225341796875
+window K16 near,as trained,K16|near,6306,1.0
+window K16 near,as trained,K16|far,6306,0.0152587890625
+window K16 near,as trained,K16|mixed,6306,0.2232666015625
+window K16 mixed,as trained,K16|near,6304,0.07183837890625
+window K16 mixed,as trained,K16|far,6304,0.013671875
+window K16 mixed,as trained,K16|mixed,6304,0.04290771484375
+window K16 mixed,as trained,K16|near,6305,0.07464599609375
+window K16 mixed,as trained,K16|far,6305,0.01409912109375
+window K16 mixed,as trained,K16|mixed,6305,0.04193115234375
+window K16 mixed,as trained,K16|near,6306,0.070068359375
+window K16 mixed,as trained,K16|far,6306,0.01470947265625
+window K16 mixed,as trained,K16|mixed,6306,0.04034423828125

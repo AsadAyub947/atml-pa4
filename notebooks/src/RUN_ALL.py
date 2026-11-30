@@ -44,11 +44,11 @@ print("GPUs:", N_GPU, [torch.cuda.get_device_name(i) for i in range(N_GPU)])
 N_CH = int(os.environ.get("PA4_FORCE_CHAINS", 0)) or N_GPU   # testing hook
 G = (lambda i: i if N_GPU else None)
 if N_CH >= 2:
-    CHAINS = {"gpu0": (G(0), ["T1_compression", "T2A_attention_ops", "T2C_kv_cache", "T2B_mqar"]),
+    CHAINS = {"gpu0": (G(0), ["T1_compression", "T1b_q3_projection_level", "T2A_attention_ops", "T2C_kv_cache", "T2B_mqar"]),
               "gpu1": (G(1), ["T3a_sampler_and_distillation", "T3b_prefix_banks_alignment", "T3c_speculative_benchmark"])}
 else:
     # single GPU: shortest notebooks first so problems surface early; T3b/T3c come after T3a (they need its adapters)
-    CHAINS = {"gpu0": (0 if N_GPU else None, ["T2A_attention_ops", "T3a_sampler_and_distillation", "T1_compression", "T2C_kv_cache",
+    CHAINS = {"gpu0": (0 if N_GPU else None, ["T2A_attention_ops", "T3a_sampler_and_distillation", "T1_compression", "T1b_q3_projection_level", "T2C_kv_cache",
                                               "T3b_prefix_banks_alignment", "T2B_mqar", "T3c_speculative_benchmark"])}
 ONLY = os.environ.get("PA4_ONLY")          # e.g. "T2A_attention_ops,T3a_sampler_and_distillation" to run a subset
 if ONLY:

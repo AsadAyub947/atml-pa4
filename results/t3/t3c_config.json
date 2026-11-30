@@ -1,0 +1,23 @@
+{
+ "python": "3.13.16",
+ "torch": "2.11.0+cu130",
+ "transformers": "4.57.1",
+ "cuda_available": true,
+ "time": "2026-11-29 16:41:40",
+ "seed": 6304,
+ "huggingface_hub": "0.36.2",
+ "cuda_device": "Tesla T4",
+ "cuda_capability": "7.5",
+ "cuda_version": "13.0",
+ "cudnn": 92700,
+ "gpu_total_mem_GB": 14.56219482421875,
+ "target": "Qwen/Qwen2.5-1.5B-Instruct",
+ "student": "Qwen/Qwen2.5-0.5B-Instruct",
+ "gammas": [
+  2,
+  4
+ ],
+ "reps": 2,
+ "cap": 64,
+ "n_prompts": 120
+}

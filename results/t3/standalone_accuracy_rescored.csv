@@ -1,0 +1,9 @@
+,strict,strict,strict,lenient,lenient,lenient
+subset,math,short_familiar,short_heldout,math,short_familiar,short_heldout
+model,,,,,,
+off_s6304,0.333,0.333,0.8,0.333,0.9,0.967
+off_s6305,0.267,0.333,0.8,0.267,0.9,0.933
+on_s6304,0.25,0.333,0.733,0.25,1.0,0.967
+on_s6305,0.317,0.333,0.733,0.317,1.0,0.933
+original,0.333,0.3,0.867,0.333,0.7,1.0
+target,0.65,0.333,0.667,0.65,1.0,0.967

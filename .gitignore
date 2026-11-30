@@ -1,6 +1,7 @@
-results/
 data_cache/
+results/data_cache/
 atml-pa4-datasets/
 *.pt
+!prior_results/**
 __pycache__/
 .ipynb_checkpoints/

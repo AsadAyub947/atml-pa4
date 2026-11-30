@@ -1,0 +1,17 @@
+{
+ "rule": "first 6 manifest IDs + first 6 P2/P3@0.5 prediction flips",
+ "rows": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  11,
+  36,
+  58,
+  250,
+  267,
+  274
+ ]
+}

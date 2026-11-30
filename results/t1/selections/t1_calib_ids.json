@@ -1,0 +1,518 @@
+{
+ "ids": [
+  {
+   "source_row": 60,
+   "start": 0
+  },
+  {
+   "source_row": 136,
+   "start": 0
+  },
+  {
+   "source_row": 150,
+   "start": 0
+  },
+  {
+   "source_row": 162,
+   "start": 0
+  },
+  {
+   "source_row": 164,
+   "start": 0
+  },
+  {
+   "source_row": 174,
+   "start": 0
+  },
+  {
+   "source_row": 186,
+   "start": 0
+  },
+  {
+   "source_row": 237,
+   "start": 0
+  },
+  {
+   "source_row": 257,
+   "start": 0
+  },
+  {
+   "source_row": 258,
+   "start": 0
+  },
+  {
+   "source_row": 301,
+   "start": 0
+  },
+  {
+   "source_row": 310,
+   "start": 0
+  },
+  {
+   "source_row": 342,
+   "start": 0
+  },
+  {
+   "source_row": 344,
+   "start": 0
+  },
+  {
+   "source_row": 356,
+   "start": 0
+  },
+  {
+   "source_row": 400,
+   "start": 0
+  },
+  {
+   "source_row": 414,
+   "start": 0
+  },
+  {
+   "source_row": 441,
+   "start": 0
+  },
+  {
+   "source_row": 449,
+   "start": 0
+  },
+  {
+   "source_row": 489,
+   "start": 0
+  },
+  {
+   "source_row": 512,
+   "start": 0
+  },
+  {
+   "source_row": 560,
+   "start": 0
+  },
+  {
+   "source_row": 599,
+   "start": 0
+  },
+  {
+   "source_row": 606,
+   "start": 0
+  },
+  {
+   "source_row": 637,
+   "start": 0
+  },
+  {
+   "source_row": 714,
+   "start": 0
+  },
+  {
+   "source_row": 732,
+   "start": 0
+  },
+  {
+   "source_row": 773,
+   "start": 0
+  },
+  {
+   "source_row": 819,
+   "start": 0
+  },
+  {
+   "source_row": 831,
+   "start": 0
+  },
+  {
+   "source_row": 834,
+   "start": 0
+  },
+  {
+   "source_row": 851,
+   "start": 0
+  },
+  {
+   "source_row": 871,
+   "start": 0
+  },
+  {
+   "source_row": 872,
+   "start": 0
+  },
+  {
+   "source_row": 888,
+   "start": 0
+  },
+  {
+   "source_row": 1045,
+   "start": 0
+  },
+  {
+   "source_row": 1055,
+   "start": 0
+  },
+  {
+   "source_row": 1076,
+   "start": 0
+  },
+  {
+   "source_row": 1111,
+   "start": 0
+  },
+  {
+   "source_row": 1149,
+   "start": 0
+  },
+  {
+   "source_row": 1150,
+   "start": 0
+  },
+  {
+   "source_row": 1155,
+   "start": 0
+  },
+  {
+   "source_row": 1165,
+   "start": 0
+  },
+  {
+   "source_row": 1167,
+   "start": 0
+  },
+  {
+   "source_row": 1173,
+   "start": 0
+  },
+  {
+   "source_row": 1194,
+   "start": 0
+  },
+  {
+   "source_row": 1221,
+   "start": 0
+  },
+  {
+   "source_row": 1236,
+   "start": 0
+  },
+  {
+   "source_row": 1237,
+   "start": 0
+  },
+  {
+   "source_row": 1382,
+   "start": 0
+  },
+  {
+   "source_row": 1410,
+   "start": 0
+  },
+  {
+   "source_row": 1467,
+   "start": 0
+  },
+  {
+   "source_row": 1471,
+   "start": 0
+  },
+  {
+   "source_row": 1488,
+   "start": 0
+  },
+  {
+   "source_row": 1535,
+   "start": 0
+  },
+  {
+   "source_row": 1539,
+   "start": 0
+  },
+  {
+   "source_row": 1542,
+   "start": 0
+  },
+  {
+   "source_row": 1574,
+   "start": 0
+  },
+  {
+   "source_row": 1606,
+   "start": 0
+  },
+  {
+   "source_row": 1612,
+   "start": 0
+  },
+  {
+   "source_row": 1615,
+   "start": 0
+  },
+  {
+   "source_row": 1659,
+   "start": 0
+  },
+  {
+   "source_row": 1670,
+   "start": 0
+  },
+  {
+   "source_row": 1682,
+   "start": 0
+  },
+  {
+   "source_row": 1697,
+   "start": 0
+  },
+  {
+   "source_row": 1732,
+   "start": 0
+  },
+  {
+   "source_row": 1761,
+   "start": 0
+  },
+  {
+   "source_row": 1830,
+   "start": 0
+  },
+  {
+   "source_row": 1870,
+   "start": 0
+  },
+  {
+   "source_row": 1909,
+   "start": 0
+  },
+  {
+   "source_row": 1936,
+   "start": 0
+  },
+  {
+   "source_row": 1939,
+   "start": 0
+  },
+  {
+   "source_row": 2008,
+   "start": 0
+  },
+  {
+   "source_row": 2033,
+   "start": 0
+  },
+  {
+   "source_row": 2035,
+   "start": 0
+  },
+  {
+   "source_row": 2045,
+   "start": 0
+  },
+  {
+   "source_row": 2149,
+   "start": 0
+  },
+  {
+   "source_row": 2153,
+   "start": 0
+  },
+  {
+   "source_row": 2154,
+   "start": 0
+  },
+  {
+   "source_row": 2162,
+   "start": 0
+  },
+  {
+   "source_row": 2189,
+   "start": 0
+  },
+  {
+   "source_row": 2197,
+   "start": 0
+  },
+  {
+   "source_row": 2228,
+   "start": 0
+  },
+  {
+   "source_row": 2240,
+   "start": 0
+  },
+  {
+   "source_row": 2247,
+   "start": 0
+  },
+  {
+   "source_row": 2280,
+   "start": 0
+  },
+  {
+   "source_row": 2329,
+   "start": 0
+  },
+  {
+   "source_row": 2341,
+   "start": 0
+  },
+  {
+   "source_row": 2346,
+   "start": 0
+  },
+  {
+   "source_row": 2353,
+   "start": 0
+  },
+  {
+   "source_row": 2383,
+   "start": 0
+  },
+  {
+   "source_row": 2385,
+   "start": 0
+  },
+  {
+   "source_row": 2387,
+   "start": 0
+  },
+  {
+   "source_row": 2407,
+   "start": 0
+  },
+  {
+   "source_row": 2503,
+   "start": 0
+  },
+  {
+   "source_row": 2525,
+   "start": 0
+  },
+  {
+   "source_row": 2574,
+   "start": 0
+  },
+  {
+   "source_row": 2608,
+   "start": 0
+  },
+  {
+   "source_row": 2612,
+   "start": 0
+  },
+  {
+   "source_row": 2653,
+   "start": 0
+  },
+  {
+   "source_row": 2682,
+   "start": 0
+  },
+  {
+   "source_row": 2695,
+   "start": 0
+  },
+  {
+   "source_row": 2727,
+   "start": 0
+  },
+  {
+   "source_row": 2736,
+   "start": 0
+  },
+  {
+   "source_row": 2812,
+   "start": 0
+  },
+  {
+   "source_row": 2820,
+   "start": 0
+  },
+  {
+   "source_row": 2883,
+   "start": 0
+  },
+  {
+   "source_row": 2919,
+   "start": 0
+  },
+  {
+   "source_row": 2948,
+   "start": 0
+  },
+  {
+   "source_row": 2957,
+   "start": 0
+  },
+  {
+   "source_row": 3036,
+   "start": 0
+  },
+  {
+   "source_row": 3064,
+   "start": 0
+  },
+  {
+   "source_row": 3122,
+   "start": 0
+  },
+  {
+   "source_row": 3175,
+   "start": 0
+  },
+  {
+   "source_row": 3201,
+   "start": 0
+  },
+  {
+   "source_row": 3206,
+   "start": 0
+  },
+  {
+   "source_row": 3219,
+   "start": 0
+  },
+  {
+   "source_row": 3239,
+   "start": 0
+  },
+  {
+   "source_row": 3292,
+   "start": 0
+  },
+  {
+   "source_row": 3297,
+   "start": 0
+  },
+  {
+   "source_row": 3323,
+   "start": 0
+  },
+  {
+   "source_row": 3326,
+   "start": 0
+  },
+  {
+   "source_row": 3353,
+   "start": 0
+  },
+  {
+   "source_row": 3383,
+   "start": 0
+  },
+  {
+   "source_row": 3396,
+   "start": 0
+  },
+  {
+   "source_row": 3427,
+   "start": 0
+  },
+  {
+   "source_row": 3528,
+   "start": 0
+  },
+  {
+   "source_row": 3573,
+   "start": 0
+  }
+ ],
+ "source": "/kaggle/working/atml-pa4-datasets/data/public_locked/c4_calibration_locked.jsonl.gz",
+ "seqlen": 512
+}

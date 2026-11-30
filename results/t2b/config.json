@@ -1,0 +1,36 @@
+{
+ "train_cfg": {
+  "lr": 0.0008,
+  "wd": 0.01,
+  "batch": 32,
+  "updates": 4500,
+  "warmup": 200,
+  "final_frac": 0.15,
+  "clip": 1.0,
+  "checkpoints": [
+   500,
+   1000,
+   1500,
+   2000,
+   3000,
+   4500
+  ]
+ },
+ "seeds": [
+  6304,
+  6305,
+  6306
+ ],
+ "python": "3.13.16",
+ "torch": "2.11.0+cu130",
+ "transformers": "4.57.1",
+ "cuda_available": true,
+ "time": "2026-11-29 15:39:47",
+ "seed": 6304,
+ "huggingface_hub": "0.36.2",
+ "cuda_device": "Tesla T4",
+ "cuda_capability": "7.5",
+ "cuda_version": "13.0",
+ "cudnn": 92700,
+ "gpu_total_mem_GB": 14.56219482421875
+}

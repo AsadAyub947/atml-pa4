@@ -1,0 +1,134 @@
+{
+ "ids": [
+  {
+   "source_row": 3581,
+   "start": 0
+  },
+  {
+   "source_row": 3590,
+   "start": 0
+  },
+  {
+   "source_row": 3687,
+   "start": 0
+  },
+  {
+   "source_row": 3794,
+   "start": 0
+  },
+  {
+   "source_row": 3809,
+   "start": 0
+  },
+  {
+   "source_row": 3821,
+   "start": 0
+  },
+  {
+   "source_row": 3936,
+   "start": 0
+  },
+  {
+   "source_row": 3994,
+   "start": 0
+  },
+  {
+   "source_row": 4081,
+   "start": 0
+  },
+  {
+   "source_row": 4175,
+   "start": 0
+  },
+  {
+   "source_row": 4190,
+   "start": 0
+  },
+  {
+   "source_row": 4225,
+   "start": 0
+  },
+  {
+   "source_row": 4235,
+   "start": 0
+  },
+  {
+   "source_row": 4248,
+   "start": 0
+  },
+  {
+   "source_row": 4257,
+   "start": 0
+  },
+  {
+   "source_row": 4298,
+   "start": 0
+  },
+  {
+   "source_row": 4400,
+   "start": 0
+  },
+  {
+   "source_row": 4460,
+   "start": 0
+  },
+  {
+   "source_row": 4466,
+   "start": 0
+  },
+  {
+   "source_row": 4502,
+   "start": 0
+  },
+  {
+   "source_row": 4511,
+   "start": 0
+  },
+  {
+   "source_row": 4517,
+   "start": 0
+  },
+  {
+   "source_row": 4604,
+   "start": 0
+  },
+  {
+   "source_row": 4622,
+   "start": 0
+  },
+  {
+   "source_row": 4629,
+   "start": 0
+  },
+  {
+   "source_row": 4656,
+   "start": 0
+  },
+  {
+   "source_row": 4658,
+   "start": 0
+  },
+  {
+   "source_row": 4665,
+   "start": 0
+  },
+  {
+   "source_row": 4666,
+   "start": 0
+  },
+  {
+   "source_row": 4676,
+   "start": 0
+  },
+  {
+   "source_row": 4703,
+   "start": 0
+  },
+  {
+   "source_row": 4722,
+   "start": 0
+  }
+ ],
+ "source": "/kaggle/working/atml-pa4-datasets/data/public_locked/c4_development_locked.jsonl.gz",
+ "seqlen": 512
+}

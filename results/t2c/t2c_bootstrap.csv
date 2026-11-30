@@ -1,0 +1,11 @@
+comparison,diff_pp,ci_low_pp,ci_high_pp,n
+evict_sink_recent - fp16,-66.66666666666667,-73.33333333333334,-59.44444444444444,180
+evict_question - fp16,0.0,0.0,0.0,180
+int4_tokenwise - fp16,-100.0,-100.0,-100.0,180
+int4_cwk - fp16,0.0,0.0,0.0,180
+hybrid_q_int2 - fp16,-0.5555555555555536,-1.6666666666666718,0.0,180
+evict_question - evict_sink_recent,66.66666666666667,59.44444444444444,73.33333333333334,180
+int4_cwk - int4_tokenwise,100.0,100.0,100.0,180
+hybrid_q_int2 - evict_question,-0.5555555555555536,-1.6666666666666718,0.0,180
+hybrid_q_int2 - int4_cwk,-0.5555555555555536,-1.6666666666666718,0.0,180
+int4_cwk - evict_question,0.0,0.0,0.0,180

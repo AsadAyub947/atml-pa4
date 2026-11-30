@@ -64,12 +64,18 @@ On Kaggle the two chains share the 4 CPU cores. The Python-bound decode loops in
   - On-policy rollouts are generated in small batches by the current checkpoint, and the producing update is recorded per presentation.
   - Merged adapters are used for timing. The unmerged wrapper is timed separately.
 
+## Results in this repository
+`results/` holds the machine-readable outputs of the final runs (Kaggle, 2×T4): per-condition and per-example CSV/JSON files, figures (`results/*/figs/`),
+the executed notebooks with all outputs (`results/executed/`), the run log (`results/run_status.jsonl`) and the LoRA adapters (`results/t3/adapters/`).
+Large intermediate tensors (`*.pt`: prefix banks, teacher pool, KV selections) are not committed; the notebooks regenerate them.
+`python scripts/rescore_short_form.py results <data_repo>` writes `results/t3/standalone_accuracy_rescored.csv` (strict format match and lenient answer match).
+
 ## Repository layout
 ```
 pa4lib/        common.py data.py models.py compress.py attention.py mqar.py kvcache.py specdec.py distill.py
 notebooks/     *.ipynb (generated from notebooks/src/*.py by scripts/build_notebooks.py)
 scripts/       build_notebooks.py, run_fake.py (offline CPU smoke test with tiny random Qwen2 models: PA4_FAKE=1)
-results/       written at run time (not committed except small CSV/JSON you choose to keep)
+results/       outputs of the final runs (CSV/JSON/figures/executed notebooks); *.pt intermediates excluded
 ```
 
 ## Attribution

@@ -1,0 +1,7 @@
+arch,attended_pairs_per_layer,attended_pairs_total,positions_accessible_per_query_final,decode_state_elems_per_layer,decode_state_bytes_per_layer_fp16,linear_heads_state_elems
+dense,131584,263168,"[256, 256, 256, 256]",65536,131072,0
+window,57472,114944,"[64, 64, 64, 64]",16384,32768,0
+linear,0,0,"[256, 256, 256, 256]",4224,8448,4224
+local_dilated,45376,90752,"[64, 64, 64, 64]",16384,32768,0
+hedgehog,0,0,"[256, 256, 256, 256]",4224,8448,4224
+hybrid_window_linear,28736,57472,"[64, 64, 256, 256]",10304,20608,2112
